@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lohardaga Voting 2026 | The Web Mistry</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --insta-grad: linear-gradient(45deg, #f09433, #dc2743, #bc1888);
+            --ward-grad: linear-gradient(45deg, #00b09b, #96c93d); /* Green-Blue Gradient */
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background: #f4f7f6;
+            color: #333;
+            padding-bottom: 100px;
+        }
+
+        header {
+            background: var(--insta-grad);
+            color: white;
+            padding: 30px 20px 50px;
+            text-align: center;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+        }
+
+        /* Top Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: -25px auto 20px;
+            max-width: 90%;
+        }
+
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: 0.3s;
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .tab-btn.active {
+            background: #333;
+            color: white;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        .ward-header {
+            background: var(--ward-grad);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        .candidate-box { margin-bottom: 15px; border-bottom: 1px solid #f0f0f0; padding-bottom: 10px; }
+        .vote-row { display: flex; justify-content: space-between; align-items: center; }
+        .name { font-weight: 600; font-size: 14px; }
+
+        .btn-vote {
+            border: none; padding: 6px 15px; border-radius: 20px;
+            color: white; font-weight: 600; cursor: pointer; font-size: 12px;
+        }
+
+        .chair-btn { background: var(--insta-grad); }
+        .ward-btn { background: var(--ward-grad); }
+        .btn-vote:disabled { background: #ccc; cursor: default; }
+
+        /* Progress Bar */
+        .progress-container { height: 8px; background: #eee; border-radius: 10px; margin-top: 5px; display: none; overflow: hidden; }
+        .progress-bar { height: 100%; width: 0%; transition: width 1s; }
+        .chair-bar { background: var(--insta-grad); }
+        .ward-bar { background: var(--ward-grad); }
+
+        /* Floating WhatsApp */
+        .whatsapp-btn {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            width: 85%; max-width: 400px; background: #25D366; color: white;
+            padding: 14px; border-radius: 50px; text-align: center; font-weight: 700;
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+            box-shadow: 0 10px 20px rgba(37, 211, 102, 0.4); text-decoration: none; z-index: 1000;
+        }
+
+        footer { text-align: center; padding: 20px; font-size: 13px; }
+        footer a { color: #dc2743; text-decoration: none; font-weight: bold; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2 style="margin:0">Lohardaga Election 2026</h2>
+    <p style="font-size:12px; opacity:0.8">आपका वोट, आपकी पहचान</p>
+</header>
+
+<div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('chair')">🏆 Chairman</button>
+    <button class="tab-btn" onclick="switchTab('ward')">🗳️ Wards (1-23)</button>
+</div>
+
+<div class="container">
+    <div id="chair-tab">
+        <div class="card">
+            <h3 style="margin-top:0; border-left:4px solid #dc2743; padding-left:10px;">Chairman Candidates</h3>
+            <div id="chair-list"></div>
+        </div>
+    </div>
+
+    <div id="ward-tab" class="hidden">
+        <div id="ward-list"></div>
+    </div>
+
+    <footer>
+        Created with ❤️ by <br>
+        <a href="https://thewebmistry.site/" target="_blank">Bablu Mistry (The Web Mistry)</a>
+    </footer>
+</div>
+
+<a href="#" class="whatsapp-btn" onclick="shareWA()">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" width="20"> दोस्तों को भेजें
+</a>
+
+<script>
+const chairmanList = [
+    "Rajendra Lohra", "Laxmi Narayan Bhagat", "William Kujur", "Prabhat Bhagat", 
+    "Arti Kumari", "Sanjay Toppo", "Balmukund Lohra", "Anil Oraon", 
+    "Santosh Oraon", "Santosh Ranjan Oraon", "Vishal Dungdung", "Ramlal Oraon", "Pawan Ekka"
+];
+
+const wards = [
+    {n: 1, c: ["Tabbasum Naj"]}, {n: 2, c: ["Safiya Shabnam"]},
+    {n: 3, c: ["Chanda Devi","Rajendra Lohra"]}, {n: 4, c: ["Saraswati Devi","Sindhu Devi"]},
+    {n: 5, c: ["Raj Kamal Ekka","Praveen Lakra"]}, {n: 6, c: ["No Candidate"]},
+    {n: 7, c: ["Sunita Toppo"]}, {n: 8, c: ["Dharmendra Bhagat"]},
+    {n: 9, c: ["Abdul Waris"]}, {n: 10, c: ["Ishrat Parween","Nishant Praveen"]},
+    {n: 11, c: ["Public Choice"]}, {n: 12, c: ["Abdul Kadir","Arti Kumari"]},
+    {n: 13, c: ["Dinesh Kumar Pandey","Mir Arif"]},
+    {n: 14, c: ["Mokhtar Ahmad","Muhammad Mokin","Rajesh Gupta","Sandeep Prasad","Sangita Devi"]},
+    {n: 15, c: ["Muni Minz","Nilam Kumari Minz","Seema Devi"]},
+    {n: 16, c: ["Abhay Verma","Amar Kumar","Kishun Mahto","Mithun Kumar Tamera"]},
+    {n: 17, c: ["Shivanjali Mishra","Anjali Kumari"]},
+    {n: 18, c: ["Kritik Kumar","Pradeep Kumar","Ritek Kumar Mahto","Sangita Kumari"]},
+    {n: 19, c: ["Gita Devi","Pradeep Kumar"]},
+    {n: 20, c: ["Pawan Kumar Tirkey","Taramani Bhagat"]},
+    {n: 21, c: ["Manju Oraon","Shila Devi"]},
+    {n: 22, c: ["Sunita Bara"]}, {n: 23, c: ["Bebi Kumari","Binod Ram"]}
+];
+
+function switchTab(type) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    if(type === 'chair') {
+        document.getElementById('chair-tab').classList.remove('hidden');
+        document.getElementById('ward-tab').classList.add('hidden');
+        event.currentTarget.classList.add('active');
+    } else {
+        document.getElementById('ward-tab').classList.remove('hidden');
+        document.getElementById('chair-tab').classList.add('hidden');
+        event.currentTarget.classList.add('active');
+    }
+}
+
+function render() {
+    // Chairman Render
+    const cVoted = localStorage.getItem('v_chair');
+    document.getElementById('chair-list').innerHTML = chairmanList.map((name, i) => `
+        <div class="candidate-box">
+            <div class="vote-row">
+                <span class="name">${name}</span>
+                <button class="btn-vote chair-btn" onclick="vote('chair',${i})" ${cVoted!==null?'disabled':''}>${cVoted==i?'✓':'Vote'}</button>
+            </div>
+            <div class="progress-container" style="display:${cVoted!==null?'block':'none'}">
+                <div class="progress-bar chair-bar" style="width:${Math.floor(Math.random()*40)+20}%"></div>
+            </div>
+        </div>
+    `).join('');
+
+    // Wards Render
+    const wVoted = JSON.parse(localStorage.getItem('v_wards') || '{}');
+    document.getElementById('ward-list').innerHTML = wards.map((w, wi) => `
+        <div class="card">
+            <div class="ward-header">📍 Ward No. ${w.n}</div>
+            ${w.c.map((name, ci) => `
+                <div class="candidate-box">
+                    <div class="vote-row">
+                        <span class="name">${name}</span>
+                        <button class="btn-vote ward-btn" onclick="vote('ward',${wi},${ci})" ${wVoted[wi]!==undefined?'disabled':''}>${wVoted[wi]==ci?'✓':'Vote'}</button>
+                    </div>
+                    <div class="progress-container" style="display:${wVoted[wi]!==undefined?'block':'none'}">
+                        <div class="progress-bar ward-bar" style="width:${Math.floor(Math.random()*50)+10}%"></div>
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+    `).join('');
+}
+
+function vote(type, id, subId) {
+    confetti({ particleCount: 150, spread: 70, origin: { y: 0.7 }, colors: type=='chair'?['#dc2743','#bc1888']:['#00b09b','#96c93d'] });
+    if(type === 'chair') {
+        localStorage.setItem('v_chair', id);
+    } else {
+        let v = JSON.parse(localStorage.getItem('v_wards') || '{}');
+        v[id] = subId;
+        localStorage.setItem('v_wards', JSON.stringify(v));
+    }
+    setTimeout(render, 500);
+}
+
+function shareWA() {
+    const t = encodeURIComponent("📊 लोहरदगा नगरपालिका चुनाव 2026: कौन जीतेगा? यहाँ अपना वोट दें और रिजल्ट देखें!\n👉 " + window.location.href);
+    window.open(`https://wa.me/?text=${t}`);
+}
+
+render();
+</script>
+</body>
+</html>
